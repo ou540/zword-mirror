@@ -14,14 +14,17 @@ jobs:
         run: |
           curl -fL -o /tmp/zword-0.2.5-source.zip https://codeload.github.com/sai2fast/zword/zip/refs/tags/v0.2.5
           sha256sum /tmp/zword-0.2.5-source.zip | awk '{print $1}' > /tmp/zword-0.2.5-source.zip.sha256
-          ls -l /tmp/zword-0.2.5-source.zip
-      - name: Commit archive into repo so it is served from raw.githubusercontent.com
+      - name: Commit archive and 3MB parts for URL-pull uploads
         run: |
-          mkdir -p source
+          mkdir -p source/parts
           cp /tmp/zword-0.2.5-source.zip source/zword-0.2.5-source.zip
           cp /tmp/zword-0.2.5-source.zip.sha256 source/zword-0.2.5-source.zip.sha256
+          cd source/parts
+          split -b 3000000 -d -a 2 /tmp/zword-0.2.5-source.zip part-
+          for f in part-*; do mv "$f" "$f.zip"; done
+          cd ../..
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add source
-          git commit -m "add zword 0.2.5 source archive [skip ci]" || echo nothing-to-commit
+          git commit -m "add zword 0.2.5 source parts [skip ci]" || echo nothing-to-commit
           git push
