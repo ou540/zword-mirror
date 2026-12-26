@@ -9,13 +9,19 @@ jobs:
   mirror:
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - name: Fetch tag archive
         run: |
-          curl -fL -o zword-0.2.5-source.zip https://codeload.github.com/sai2fast/zword/zip/refs/tags/v0.2.5
-          sha256sum zword-0.2.5-source.zip | awk '{print $1}' > zword-0.2.5-source.zip.sha256
-          ls -l zword-0.2.5-source.zip
-      - name: Publish as release asset
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          curl -fL -o /tmp/zword-0.2.5-source.zip https://codeload.github.com/sai2fast/zword/zip/refs/tags/v0.2.5
+          sha256sum /tmp/zword-0.2.5-source.zip | awk '{print $1}' > /tmp/zword-0.2.5-source.zip.sha256
+          ls -l /tmp/zword-0.2.5-source.zip
+      - name: Commit archive into repo so it is served from raw.githubusercontent.com
         run: |
-          gh release create v0.2.5 zword-0.2.5-source.zip zword-0.2.5-source.zip.sha256 --repo ${{ github.repository }} --title "zword 0.2.5 source mirror" --notes "Source archive of sai2fast/zword at tag v0.2.5"
+          mkdir -p source
+          cp /tmp/zword-0.2.5-source.zip source/zword-0.2.5-source.zip
+          cp /tmp/zword-0.2.5-source.zip.sha256 source/zword-0.2.5-source.zip.sha256
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add source
+          git commit -m "add zword 0.2.5 source archive [skip ci]" || echo nothing-to-commit
+          git push
