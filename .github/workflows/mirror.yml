@@ -1,0 +1,21 @@
+name: mirror-zword-source
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Fetch tag archive
+        run: |
+          curl -fL -o zword-0.2.5-source.zip https://codeload.github.com/sai2fast/zword/zip/refs/tags/v0.2.5
+          sha256sum zword-0.2.5-source.zip | awk '{print $1}' > zword-0.2.5-source.zip.sha256
+          ls -l zword-0.2.5-source.zip
+      - name: Publish as release asset
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release create v0.2.5 zword-0.2.5-source.zip zword-0.2.5-source.zip.sha256 --repo ${{ github.repository }} --title "zword 0.2.5 source mirror" --notes "Source archive of sai2fast/zword at tag v0.2.5"
